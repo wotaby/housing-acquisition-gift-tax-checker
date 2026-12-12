@@ -1,0 +1,24 @@
+const { chromium } = require('playwright'); const path = require('path');
+(async () => {
+  const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  let pass = 0, fail = 0; const ck = (n, c) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
+  const errs = [], ext = [];
+  pg.on('console', m => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', e => errs.push(String(e)));
+  pg.on('request', r => { if (!r.url().startsWith('file:')) ext.push(r.url()); });
+  await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
+  const txt = () => pg.innerText('#out');
+  ck('T01 tax 0', (await txt()).includes('贈与税合計：0円'));
+  ck('filing alert', (await txt()).includes('期限内申告'));
+  ck('no horizontal scroll', await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await pg.selectOption('#houseType', 'general'); ck('T02 485,000', (await txt()).includes('485,000円'));
+  await pg.fill('#area', '45'); await pg.fill('#income', '12000000'); await pg.selectOption('#houseType', 'energy_saving');
+  ck('T05 ineligible', (await txt()).includes('上限超')); ck('T05 1,770,000', (await txt()).includes('1,770,000円'));
+  ck('storage key', await pg.evaluate(() => !!localStorage.getItem('housing_acquisition_gift_tax_checker_v1')));
+  await pg.reload(); ck('restore', (await pg.inputValue('#income')) === '12000000');
+  await pg.click('#reset'); ck('reset', (await pg.inputValue('#income')) === '5000000');
+  await pg.fill('#a_housing', ''); ck('empty no NaN', !(await txt()).includes('NaN'));
+  await pg.fill('#a_housing', '30000000'); ck('T06 5,855,000', (await txt()).includes('5,855,000円'));
+  ck('no a8 link', !(await pg.content()).includes('a8.net'));
+  ck('no console errors', errs.length === 0); ck('no external requests', ext.length === 0);
+  console.log('PASS=' + pass + ' FAIL=' + fail); await b.close(); process.exit(fail ? 1 : 0);
+})();

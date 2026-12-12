@@ -1,0 +1,9 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f7f9;color:#222;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:12px}h1{font-size:1.15rem}
+.badge{background:#fff3cd;border-radius:6px;padding:4px 8px;font-size:.8rem}
+fieldset{background:#fff;border:1px solid #ddd;border-radius:8px;margin:10px 0;padding:8px}
+label{display:block;font-size:.85rem;margin:6px 0}input,select{display:block;width:100%;padding:8px;font-size:1rem;margin-top:2px}
+label.chk input{display:inline;width:auto}button{padding:10px 14px;font-size:1rem}
+.card{background:#fff;border-left:4px solid #2a6;border-radius:8px;padding:10px;margin:10px 0}
+.warn{border-color:#c33;background:#fff0f0}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:4px;border-bottom:1px solid #eee;text-align:right}th:first-child,td:first-child{text-align:left}
+.links{font-size:.85rem}.note{font-size:.75rem;color:#555}
